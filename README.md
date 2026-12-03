@@ -15,11 +15,11 @@ Then open http://127.0.0.1:8766.
 
 ## Deploy
 
-Import the repo in [Vercel](https://vercel.com/new) and deploy, nothing to configure. The card lives at `/` (and `/api/card`).
+Import the repo in [Vercel](https://vercel.com/new) and deploy, nothing to configure. `app.py` is a plain WSGI app, so every path returns the card.
 
 ## Make it yours
 
-- Change `DISCORD_ID` and `LOCATION` at the top of `api/card.py`, and join [the Lanyard server](https://discord.gg/lanyard) with that account.
+- Change `DISCORD_ID` and `LOCATION` at the top of `card.py`, and join [the Lanyard server](https://discord.gg/lanyard) with that account.
 - Drop a banner in `assets/banner.jpg` (or .png, .webp, .gif), about 840x180. Without one, the card draws petals on a dark gradient.
 
 The font is JetBrains Mono (SIL Open Font License, see `assets/fonts/OFL.txt`).

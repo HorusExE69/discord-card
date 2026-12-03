@@ -1,7 +1,7 @@
 """Live Discord card for my GitHub profile, in the Verdant palette.
 
-Vercel serves this file at /api/card. Each request reads my presence from
-Lanyard (https://github.com/Phineas/lanyard) and draws an animated SVG.
+app.py serves it on Vercel. Each request reads my presence from Lanyard
+(https://github.com/Phineas/lanyard) and draws an animated SVG.
 Run `python3 dev.py` to see it locally on http://127.0.0.1:8766.
 
 To use your own banner, drop `assets/banner.jpg` (or .png / .webp / .gif),
@@ -18,7 +18,6 @@ import unicodedata
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
-from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
 from fontTools import subset
@@ -27,8 +26,7 @@ from fontTools.ttLib import TTFont
 DISCORD_ID = "898498706788212746"
 LOCATION = "Lyon, France"
 
-ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / "assets"
+ASSETS = Path(__file__).resolve().parent / "assets"
 FONTS = {
     400: ASSETS / "fonts/jbmono-regular.ttf",
     700: ASSETS / "fonts/jbmono-bold.ttf",
@@ -536,19 +534,3 @@ def render():
     except Exception:
         return error_card("can't reach Discord right now")
     return card(p)
-
-
-class handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        try:
-            svg = render()
-        except Exception:
-            svg = error_card("something broke while drawing this card")
-        body = svg.encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
-        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
-        self.send_header("CDN-Cache-Control", "max-age=10")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
