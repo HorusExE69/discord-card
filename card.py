@@ -25,6 +25,8 @@ from fontTools.ttLib import TTFont
 
 DISCORD_ID = "898498706788212746"
 LOCATION = "Lyon, France"
+# shown in the card; "discord" takes the Discord username
+SOCIALS = [("youtube", "@Horus_exe"), ("instagram", "@hanseption"), ("discord", None)]
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 FONTS = {
@@ -257,7 +259,7 @@ def main_activity(p):
 # drawing
 # --------------------------------------------------------------------------
 
-W, BH = 840, 180
+W, BH = 840, 110
 
 
 def banner(rnd, image):
@@ -282,7 +284,7 @@ def banner(rnd, image):
         b.append(f'<circle class="br" cx="{W - 120}" cy="10" r="230" fill="url(#gp)"/>')
         b.append(f'<circle class="br d2" cx="90" cy="{BH}" r="220" fill="url(#gm)"/>')
         b.append(f'<circle class="br d3" cx="{W / 2}" cy="-40" r="200" fill="url(#gl)" opacity=".7"/>')
-        for _ in range(26):  # tiny stars
+        for _ in range(18):  # tiny stars
             b.append(
                 f'<circle cx="{fx(rnd.uniform(0, W))}" cy="{fx(rnd.uniform(0, BH - 30))}" '
                 f'r="{fx(rnd.uniform(.6, 1.4))}" fill="{FG}" opacity="0">'
@@ -304,7 +306,7 @@ def banner(rnd, image):
             f'<animateTransform attributeName="transform" type="rotate" from="0" to="{rnd.choice(["360", "-360"])}" '
             f'dur="{fx(rnd.uniform(5, 11))}s" repeatCount="indefinite"/>{shape}</g></g></g></g>'
         )
-    b.append(f'<rect y="{BH - 70}" width="{W}" height="70" fill="url(#fade)"/>')
+    b.append(f'<rect y="{BH - 50}" width="{W}" height="50" fill="url(#fade)"/>')
     b.append("</g>")
     return "".join(b), defs
 
@@ -313,6 +315,22 @@ def pin(x, y, color):
     return (f'<g transform="translate({fx(x)} {fx(y)})" fill="{color}">'
             f'<path d="M5 0A5 5 0 0 1 10 5C10 9 5 13 5 13C5 13 0 9 0 5A5 5 0 0 1 5 0Z"/>'
             f'<circle cx="5" cy="5" r="1.8" fill="{BG}"/></g>')
+
+
+ICONS = {
+    # drawn in a 22x22 box
+    "youtube": lambda c: (f'<rect x="0" y="3" width="22" height="16" rx="5" fill="{c}"/>'
+                          f'<path d="M9 7.5L15 11L9 14.5Z" fill="{CARD}"/>'),
+    "instagram": lambda c: (f'<rect x="2" y="2" width="18" height="18" rx="5.5" fill="none" stroke="{c}" stroke-width="2.4"/>'
+                            f'<circle cx="11" cy="11" r="4.2" fill="none" stroke="{c}" stroke-width="2.4"/>'
+                            f'<circle cx="16.2" cy="5.8" r="1.4" fill="{c}"/>'),
+    "discord": lambda c: (f'<path d="M4.5 5C7 3.6 9 3.3 9.6 3.6L10.2 4.8Q11 4.7 11.8 4.8L12.4 3.6C13 3.3 15 3.6 17.5 5'
+                          f'C19.6 8.4 20.4 12 20 15.6C18.4 16.9 16.6 17.8 14.9 18.2L14 16.6Q15.4 16 16.3 15.3'
+                          f'Q11 17.6 5.7 15.3Q6.6 16 8 16.6L7.1 18.2C5.4 17.8 3.6 16.9 2 15.6C1.6 12 2.4 8.4 4.5 5Z" fill="{c}"/>'
+                          f'<ellipse cx="8.3" cy="11.6" rx="1.6" ry="1.8" fill="{CARD}"/>'
+                          f'<ellipse cx="13.7" cy="11.6" rx="1.6" ry="1.8" fill="{CARD}"/>'),
+}
+SOCIAL_COLORS = {"youtube": PINK, "instagram": MINT, "discord": LAV}
 
 
 def equalizer(x, y, color):
@@ -355,20 +373,20 @@ def card(p):
         kind = {".jpg": "jpeg", ".jpeg": "jpeg"}.get(banner_file.suffix.lower(), banner_file.suffix[1:].lower())
         banner_img = f"data:image/{kind};base64,{base64.b64encode(banner_file.read_bytes()).decode()}"
 
-    py, ph = BH + 108, 100
-    H = py + ph + 24
+    py, ph = BH + 100, 100
+    H = py + ph + 22
     body, defs = banner(rnd, banner_img)
     defs += PETAL + LEAF
     b = [f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="18" fill="{BG}" stroke="{BORDER}"/>', body]
 
     # avatar with its status
-    cx, cy, r = 104, BH + 2, 64
+    cx, cy, r = 84, BH + 4, 52
     defs += f'<clipPath id="av"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>'
     b.append(f'<circle cx="{cx}" cy="{cy}" r="{r + 7}" fill="{BG}"/>')
     b.append(
         f'<g><animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" '
         f'dur="14s" repeatCount="indefinite"/><circle cx="{cx}" cy="{cy}" r="{r + 4}" fill="none" stroke="{scolor}" '
-        f'stroke-width="2" stroke-dasharray="38 8" stroke-linecap="round" opacity=".85"/></g>'
+        f'stroke-width="2" stroke-dasharray="31 7" stroke-linecap="round" opacity=".85"/></g>'
     )
     if imgs["avatar"]:
         b.append(f'<image href="{imgs["avatar"]}" x="{cx - r}" y="{cy - r}" width="{2 * r}" height="{2 * r}" clip-path="url(#av)"/>')
@@ -376,15 +394,41 @@ def card(p):
         b.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{CARD}"/>')
     dx, dy = cx + r * .7, cy + r * .7
     if status == "online":
-        b.append(f'<circle cx="{fx(dx)}" cy="{fx(dy)}" r="12" fill="none" stroke="{scolor}" stroke-width="2">'
-                 f'<animate attributeName="r" values="12;24" dur="2s" repeatCount="indefinite"/>'
+        b.append(f'<circle cx="{fx(dx)}" cy="{fx(dy)}" r="10" fill="none" stroke="{scolor}" stroke-width="2">'
+                 f'<animate attributeName="r" values="10;20" dur="2s" repeatCount="indefinite"/>'
                  f'<animate attributeName="opacity" values=".7;0" dur="2s" repeatCount="indefinite"/></circle>')
-    b.append(f'<circle cx="{fx(dx)}" cy="{fx(dy)}" r="12" fill="{scolor}" stroke="{BG}" stroke-width="5"/>')
+    b.append(f'<circle cx="{fx(dx)}" cy="{fx(dy)}" r="10" fill="{scolor}" stroke="{BG}" stroke-width="4"/>')
+
+    # right column: status chip, then my socials under it
+    where = [k for k in ("desktop", "mobile", "web") if p.get(f"active_on_discord_{k}")]
+    chip = sword + (" on " + " and ".join(where) if where and status != "offline" else "")
+    chw = width(chip, 12) + 34
+    chx = W - 24 - chw
+    b.append(
+        f'<g class="rise d1"><rect x="{fx(chx)}" y="{BH + 14}" width="{fx(chw)}" height="26" rx="13" fill="{CARD}" stroke="{BORDER}"/>'
+        f'<circle cx="{fx(chx + 15)}" cy="{BH + 27}" r="4.5" fill="{scolor}"/>'
+        + T(chx + 26, BH + 31.5, chip, 12, FG) + "</g>"
+    )
+    socials = [(kind, handle or user.get("username", "")) for kind, handle in SOCIALS]
+    sws = [width(h, 11.5) + 36 for _, h in socials]
+    sx = W - 24 - sum(sws) - 8 * (len(sws) - 1)
+    col_left = min(chx, sx)
+    for k, ((kind, handle), sw) in enumerate(zip(socials, sws)):
+        b.append(
+            f'<g class="rise" style="animation-delay:{fx(.25 + k * .08)}s">'
+            f'<rect x="{fx(sx)}" y="{BH + 50}" width="{fx(sw)}" height="26" rx="13" fill="{CARD}" stroke="{BORDER}"/>'
+            f'<g transform="translate({fx(sx + 11)} {BH + 56}) scale(.64)">{ICONS[kind](SOCIAL_COLORS[kind])}</g>'
+            + T(sx + 30, BH + 67, handle, 11.5, FG) + "</g>"
+        )
+        sx += sw + 8
 
     # name, server tag, handle, location
-    x0 = 196
-    name = fit(user.get("global_name") or user.get("username", ""), 30, 330)
-    nw = width(name, 30)
+    x0 = 158
+    room = col_left - x0 - 16
+    tag = guild.get("tag") if show_tag else None
+    tag_w = width(tag, 12) + (34 if imgs["badge"] else 18) if tag else 0
+    name = fit(user.get("global_name") or user.get("username", ""), 28, room - (tag_w + 14 if tag else 0))
+    nw = width(name, 28)
     defs += (
         f'<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="{x0}" x2="{fx(x0 + max(nw, 60))}" y1="0" y2="0" spreadMethod="repeat">'
         f'<stop offset="0" stop-color="{MINT}"/><stop offset=".33" stop-color="{PINK}"/>'
@@ -392,46 +436,33 @@ def card(p):
         f'<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="{fx(max(nw, 60))} 0" '
         f'dur="6s" repeatCount="indefinite"/></linearGradient>'
     )
-    b.append(T(x0, BH + 40, name, 30, "url(#name)", 800, attrs='class="rise"'))
-    if show_tag:
-        tag = guild["tag"]
+    b.append(T(x0, BH + 38, name, 28, "url(#name)", 800, attrs='class="rise"'))
+    if tag:
         tx = x0 + nw + 14
-        tw = width(tag, 12) + (34 if imgs["badge"] else 18)
-        b.append(f'<g class="rise d1"><rect x="{fx(tx)}" y="{BH + 18}" width="{fx(tw)}" height="24" rx="8" fill="{CARD}" stroke="{BORDER}"/>')
+        b.append(f'<g class="rise d1"><rect x="{fx(tx)}" y="{BH + 17}" width="{fx(tag_w)}" height="24" rx="8" fill="{CARD}" stroke="{BORDER}"/>')
         if imgs["badge"]:
-            b.append(f'<image href="{imgs["badge"]}" x="{fx(tx + 8)}" y="{BH + 23}" width="14" height="14"/>')
-        b.append(T(tx + (28 if imgs["badge"] else 9), BH + 34.5, tag, 12, FG, 700) + "</g>")
+            b.append(f'<image href="{imgs["badge"]}" x="{fx(tx + 8)}" y="{BH + 22}" width="14" height="14"/>')
+        b.append(T(tx + (28 if imgs["badge"] else 9), BH + 33.5, tag, 12, FG, 700) + "</g>")
 
     handle = "@" + user.get("username", "")
-    line2 = T(x0, BH + 68, handle, 13, MUTED)
+    line2 = T(x0, BH + 62, handle, 13, MUTED)
     lx = x0 + width(handle, 13) + 18
-    line2 += f'<circle cx="{fx(lx - 9)}" cy="{BH + 63.5}" r="1.6" fill="{GREY}"/>'
-    line2 += pin(lx, BH + 56.5, PINK) + T(lx + 16, BH + 68, LOCATION, 13, MUTED)
+    line2 += f'<circle cx="{fx(lx - 9)}" cy="{BH + 57.5}" r="1.6" fill="{GREY}"/>'
+    line2 += pin(lx, BH + 50.5, PINK) + T(lx + 16, BH + 62, LOCATION, 13, MUTED)
     b.append(f'<g class="rise d2">{line2}</g>')
 
     if custom and (custom.get("state") or custom_emoji):
         cxx = x0
         parts = ""
         if imgs["emoji"]:
-            parts += f'<image href="{imgs["emoji"]}" x="{cxx}" y="{BH + 79}" width="16" height="16"/>'
+            parts += f'<image href="{imgs["emoji"]}" x="{cxx}" y="{BH + 73}" width="16" height="16"/>'
             cxx += 22
         elif custom_emoji.get("name"):
-            parts += T(cxx, BH + 92, custom_emoji["name"], 14, FG)
+            parts += T(cxx, BH + 86, custom_emoji["name"], 14, FG)
             cxx += 24
         if custom.get("state"):
-            parts += T(cxx, BH + 92, fit(custom["state"], 13, W - cxx - 40), 13, FG)
+            parts += T(cxx, BH + 86, fit(custom["state"], 13, col_left - cxx - 16), 13, FG)
         b.append(f'<g class="rise d3">{parts}</g>')
-
-    # status chip, top right under the banner
-    where = [k for k in ("desktop", "mobile", "web") if p.get(f"active_on_discord_{k}")]
-    chip = sword + (" on " + " and ".join(where) if where and status != "offline" else "")
-    chw = width(chip, 12) + 34
-    chx = W - 24 - chw
-    b.append(
-        f'<g class="rise d1"><rect x="{fx(chx)}" y="{BH + 18}" width="{fx(chw)}" height="26" rx="13" fill="{CARD}" stroke="{BORDER}"/>'
-        f'<circle cx="{fx(chx + 15)}" cy="{BH + 31}" r="4.5" fill="{scolor}"/>'
-        + T(chx + 26, BH + 35.5, chip, 12, FG) + "</g>"
-    )
 
     # the panel
     px, pw = 24, W - 48
@@ -494,7 +525,7 @@ def card(p):
         if status == "offline":
             title, sub = "offline right now", "come back later"
         else:
-            title, sub = "nothing running right now", "probably writing C"
+            title, sub = "nothing running right now", "probably writing Python"
         b.append(T(tx, py + 46, title, 16, FG, 700))
         b.append(T(tx, py + 68, sub, 13, MUTED))
     b.append("</g>")
